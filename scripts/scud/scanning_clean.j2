@@ -10,7 +10,9 @@
 # -- Internal Variables
 scan_dir="/scanning"
 export_dir="/tiffexport"
+old_tiff_dir="/oldtif"
 max_age_days=14
+max_age_weeks=28
 dir_prefixes=("0" "N" "R" "S" "AC" "BR" "FC" "LP" "OC" "ZC")
 
 function delete_scanning_files {
@@ -39,10 +41,21 @@ function delete_export_directories {
   done
 }
 
+function delete_old_tif_directories {
+  echo "Deleting scanning directories:"
+  for prefix in "${dir_prefixes[@]}" ; do
+    mapfile -t candidates < <( find "$(realpath ${scan_dir}${export_dir}${old_tiff_dir})" -mindepth 1 -maxdepth 1 -type d -name "${prefix}*" -mtime +"${max_age_days}" -print )
+    for candidate in "${candidates[@]}" ; do
+      find "${candidate}" -type d -mtime +"${max_age_weeks}" -delete -print
+    done
+  done
+}
+
 function main {
   delete_scanning_files
   delete_scanning_directories
   delete_export_directories
+  delete_old_tif_directories
 }
 
 main "${@}"
