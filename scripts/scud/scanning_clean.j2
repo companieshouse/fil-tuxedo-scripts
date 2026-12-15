@@ -44,7 +44,7 @@ function delete_export_directories {
 function delete_old_tif_directories {
   echo "Deleting old TIFF directories:"
   for prefix in "${dir_prefixes[@]}" ; do
-    mapfile -t candidates < <( find "$(realpath ${scan_dir}${export_dir}${old_tiff_dir})" -mindepth 1 -maxdepth 1 -type d -name "${prefix}*" -mtime +"${max_age_days}" -print )
+    mapfile -t candidates < <( find "$(realpath ${scan_dir}${export_dir}${old_tiff_dir})" -mindepth 1 -maxdepth 1 -type d -name "${prefix}*" -mtime +"${max_age_weeks}" -print )
     for candidate in "${candidates[@]}" ; do
       find "${candidate}" -type d -mtime +"${max_age_weeks}" -delete -print
     done
